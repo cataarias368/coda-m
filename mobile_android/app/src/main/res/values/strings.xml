@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Coda Matrix</string>
+    <string name="engine_initializing">Inicializando engine Rust…</string>
+    <string name="engine_ready">◈ Engine listo — 40 módulos operativos</string>
+    <string name="engine_error">✗ Error inicializando engine</string>
+    <string name="btn_infer">INFER</string>
+    <string name="btn_scan">SCAN</string>
+    <string name="btn_status">STATUS</string>
+    <string name="prompt_hint">Pregunta para RAG holográfico…</string>
+</resources>

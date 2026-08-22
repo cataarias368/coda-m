@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coda Matrix Visual AI</title>
+    <link rel="stylesheet" href="/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x2B21;</text></svg>">
+</head>
+<body>
+    <div id="app">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <button id="new-chat-btn" class="new-chat-btn" title="Nuevo Chat">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>Nuevo Chat</span>
+                </button>
+            </div>
+            <div class="sidebar-history" id="history-list">
+                <!-- Chat history items will be inserted here -->
+            </div>
+            <div class="sidebar-footer">
+                <a href="/studio" target="_blank" class="studio-link">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                    </svg>
+                    Coda Matrix Studio
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <button id="toggle-sidebar-btn" class="toggle-sidebar-btn" title="Toggle Sidebar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                <div class="model-label">Coda Matrix Visual AI</div>
+            </div>
+
+            <!-- Chat Area -->
+            <div id="chat-area" class="chat-area">
+                <!-- Welcome Screen (shown when no messages) -->
+                <div id="welcome-screen" class="welcome-screen">
+                    <div class="welcome-icon">&#x2B21;</div>
+                    <h1 class="welcome-title">Coda Matrix Visual AI</h1>
+                    <p class="welcome-subtitle">Motor AGI Holográfico &mdash; Inferencia Óptica Fourier</p>
+                    <div class="welcome-suggestions">
+                        <button class="suggestion-btn" data-prompt="Analiza la coherencia espectral de este tensor">Analizar coherencia espectral</button>
+                        <button class="suggestion-btn" data-prompt="Visualiza el campo tensorial 3D">Visualizar campo tensorial</button>
+                        <button class="suggestion-btn" data-prompt="Explica el motor de inferencia holográfica">Explicar inferencia holográfica</button>
+                        <button class="suggestion-btn" data-prompt="Ejecuta una destilación FFT sobre la base de conocimiento">Destilación FFT</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area">
+                <div class="input-wrapper">
+                    <textarea
+                        id="prompt-input"
+                        class="prompt-input"
+                        rows="1"
+                        placeholder="Enviar un mensaje..."
+                        autocomplete="off"
+                        spellcheck="false"
+                    ></textarea>
+                    <button id="send-btn" class="send-btn" title="Enviar" disabled>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                </div>
+                <div class="input-disclaimer">Coda Matrix Visual AI puede cometer errores. Verifica la información importante.</div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/script.js"></script>
+</body>
+</html>

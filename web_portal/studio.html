@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coda Matrix — Cinematic Studio</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+    <style>
+        :root {
+            --bg-primary: #0a0a1a;
+            --bg-secondary: #111128;
+            --bg-tertiary: #1a1a3e;
+            --bg-card: #151530;
+            --cyan: #00f5ff;
+            --cyan-dim: #00a8b0;
+            --magenta: #ff00ff;
+            --magenta-dim: #b000b0;
+            --green: #00ff88;
+            --green-dim: #00b060;
+            --amber: #ffaa00;
+            --red: #ff4466;
+            --text-primary: #e0e0f0;
+            --text-secondary: #8888aa;
+            --text-dim: #555577;
+            --border: #2a2a5a;
+            --glow-cyan: 0 0 10px rgba(0,245,255,0.3), 0 0 30px rgba(0,245,255,0.1);
+            --glow-magenta: 0 0 10px rgba(255,0,255,0.3), 0 0 30px rgba(255,0,255,0.1);
+            --glow-green: 0 0 10px rgba(0,255,136,0.3);
+            --font-mono: 'SF Mono','Fira Code','Cascadia Code',monospace;
+            --font-body: 'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        html,body{height:100%;overflow:hidden;font-family:var(--font-body);background:var(--bg-primary);color:var(--text-primary)}
+
+        #app{display:flex;flex-direction:column;height:100vh}
+
+        /* ─── Header ─── */
+        .header{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;background:var(--bg-secondary);border-bottom:1px solid var(--border);flex-shrink:0}
+        .header-logo{display:flex;align-items:center;gap:10px}
+        .logo-icon{font-size:1.5rem;filter:drop-shadow(0 0 8px rgba(0,245,255,0.5))}
+        .header-logo h1{font-size:1rem;font-weight:600;letter-spacing:.5px}
+        .accent{color:var(--cyan);text-shadow:var(--glow-cyan)}
+        .header-nav{display:flex;gap:16px;align-items:center}
+        .nav-link{color:var(--text-secondary);text-decoration:none;font-size:.75rem;font-family:var(--font-mono);transition:color .2s}
+        .nav-link:hover{color:var(--cyan)}
+        .nav-link.active{color:var(--cyan);text-shadow:var(--glow-cyan)}
+        .status-dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:var(--glow-cyan);animation:pulse 2s infinite}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+        /* ─── Main Layout ─── */
+        .studio-layout{display:flex;flex:1;overflow:hidden}
+
+        /* ─── Left Panel: Script ─── */
+        .script-panel{flex:1;display:flex;flex-direction:column;border-right:1px solid var(--border);min-width:0}
+        .panel-header{padding:12px 16px;background:var(--bg-secondary);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+        .panel-title{font-size:.8rem;font-family:var(--font-mono);color:var(--cyan);font-weight:600;display:flex;align-items:center;gap:8px}
+        .panel-title .icon{font-size:1rem}
+        .script-textarea{flex:1;background:var(--bg-primary);border:none;color:var(--text-primary);font-family:var(--font-mono);font-size:.85rem;line-height:1.6;padding:16px;resize:none;outline:none}
+        .script-textarea::placeholder{color:var(--text-dim)}
+        .script-footer{padding:10px 16px;background:var(--bg-secondary);border-top:1px solid var(--border);display:flex;gap:8px;align-items:center;flex-shrink:0}
+
+        /* ─── Buttons ─── */
+        .btn{padding:8px 16px;border-radius:6px;font-size:.8rem;font-family:var(--font-mono);font-weight:600;cursor:pointer;transition:all .2s;border:1px solid}
+        .btn-cyan{background:var(--bg-tertiary);border-color:var(--cyan-dim);color:var(--cyan)}
+        .btn-cyan:hover{background:var(--cyan-dim);color:var(--bg-primary);box-shadow:var(--glow-cyan)}
+        .btn-magenta{background:var(--bg-tertiary);border-color:var(--magenta-dim);color:var(--magenta)}
+        .btn-magenta:hover{background:var(--magenta-dim);color:var(--bg-primary);box-shadow:var(--glow-magenta)}
+        .btn-green{background:var(--bg-tertiary);border-color:var(--green-dim);color:var(--green)}
+        .btn-green:hover{background:var(--green-dim);color:var(--bg-primary);box-shadow:var(--glow-green)}
+        .btn:disabled{opacity:.3;cursor:not-allowed;box-shadow:none}
+        .btn-sm{padding:6px 12px;font-size:.7rem}
+        .char-count{font-size:.65rem;color:var(--text-dim);font-family:var(--font-mono);margin-left:auto}
+
+        /* ─── Right Panel: Assets ─── */
+        .asset-panel{width:420px;display:flex;flex-direction:column;min-width:320px;background:var(--bg-secondary)}
+        .asset-list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+        .asset-list::-webkit-scrollbar{width:5px}
+        .asset-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+        /* ─── Asset Cards ─── */
+        .asset-card{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px;animation:cardIn .3s ease-out}
+        @keyframes cardIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+        .asset-card.provided{border-left:3px solid var(--green-dim)}
+        .asset-card.pending{border-left:3px solid var(--amber)}
+        .asset-type-badge{display:inline-block;font-size:.65rem;font-family:var(--font-mono);padding:2px 8px;border-radius:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+        .badge-character{background:rgba(0,245,255,.15);color:var(--cyan);border:1px solid var(--cyan-dim)}
+        .badge-environment{background:rgba(255,170,0,.15);color:var(--amber);border:1px solid rgba(255,170,0,.5)}
+        .badge-vehicle{background:rgba(255,0,255,.15);color:var(--magenta);border:1px solid var(--magenta-dim)}
+        .badge-effect{background:rgba(255,68,102,.15);color:var(--red);border:1px solid rgba(255,68,102,.5)}
+        .asset-name{font-size:.9rem;font-weight:600;margin:8px 0 4px;color:var(--text-primary)}
+        .asset-fragment{font-size:.7rem;color:var(--text-dim);font-family:var(--font-mono);line-height:1.4;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+        .asset-input-row{display:flex;gap:6px;align-items:center}
+        .asset-url-input{flex:1;background:var(--bg-primary);border:1px solid var(--border);border-radius:4px;padding:6px 10px;font-size:.75rem;color:var(--text-primary);font-family:var(--font-mono);outline:none;transition:border-color .2s}
+        .asset-url-input:focus{border-color:var(--cyan-dim)}
+        .asset-url-input::placeholder{color:var(--text-dim)}
+        .asset-status{font-size:.65rem;font-family:var(--font-mono);margin-top:6px}
+        .status-pending{color:var(--amber)}
+        .status-provided{color:var(--green)}
+
+        /* ─── Bottom Bar ─── */
+        .bottom-bar{padding:12px 20px;background:var(--bg-secondary);border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+        .production-status{font-size:.75rem;font-family:var(--font-mono);color:var(--text-secondary);display:flex;align-items:center;gap:8px}
+        .count-badge{background:var(--bg-tertiary);border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:.7rem;font-family:var(--font-mono)}
+
+        /* ─── Empty State ─── */
+        .empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;text-align:center}
+        .empty-state .icon{font-size:3rem;margin-bottom:12px;opacity:.5}
+        .empty-state p{color:var(--text-dim);font-size:.8rem;font-family:var(--font-mono)}
+
+        /* ─── Spinner ─── */
+        .spinner{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--cyan);border-radius:50%;animation:spin .6s linear infinite;display:inline-block}
+        @keyframes spin{to{transform:rotate(360deg)}}
+
+        /* ─── Toast ─── */
+        .toast{position:fixed;top:20px;right:20px;background:var(--bg-tertiary);border:1px solid var(--cyan-dim);border-radius:8px;padding:12px 16px;font-size:.8rem;font-family:var(--font-mono);color:var(--cyan);box-shadow:var(--glow-cyan);z-index:1000;animation:toastIn .3s ease-out;max-width:400px}
+        .toast.error{border-color:var(--red);color:var(--red);box-shadow:0 0 10px rgba(255,68,102,.3)}
+        .toast.success{border-color:var(--green-dim);color:var(--green);box-shadow:var(--glow-green)}
+        @keyframes toastIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+
+        /* ─── Responsive ─── */
+        @media(max-width:800px){
+            .studio-layout{flex-direction:column}
+            .asset-panel{width:100%;flex:1;border-right:none;border-top:1px solid var(--border)}
+            .script-panel{flex:1;border-right:none}
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <!-- Header -->
+    <header class="header">
+        <div class="header-logo">
+            <span class="logo-icon">🎬</span>
+            <h1>Coda Matrix <span class="accent">Cinematic Studio</span></h1>
+        </div>
+        <div class="header-nav">
+            <a href="/" class="nav-link">Chat</a>
+            <a href="/studio" class="nav-link active">Studio</a>
+            <span class="status-dot"></span>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="studio-layout">
+        <!-- Left Panel: Script -->
+        <div class="script-panel">
+            <div class="panel-header">
+                <span class="panel-title"><span class="icon">📝</span> Guion / Screenplay</span>
+                <button class="btn btn-cyan btn-sm" id="btn-analyze" onclick="analyzeScript()">Analizar Guion</button>
+            </div>
+            <textarea class="script-textarea" id="script-input" placeholder="Pegue su guion o libro aqui...
+
+Ejemplo:
+INT. WAREHOUSE - NIGHT
+
+DOMINIC: We need to get out of the city before the storm hits.
+
+LETTY: The car is ready. We can take the highway through the desert.
+
+EXT. DESERT HIGHWAY - DAWN
+
+A massive explosion rocks the convoy as the helicopter circles overhead.
+
+BRIAN: Drive faster! The fire is spreading!"></textarea>
+            <div class="script-footer">
+                <span class="char-count" id="char-count">0 caracteres | 0 lineas</span>
+            </div>
+        </div>
+
+        <!-- Right Panel: Asset Manager -->
+        <div class="asset-panel">
+            <div class="panel-header">
+                <span class="panel-title"><span class="icon">🎭</span> Asset Manager</span>
+                <span id="asset-summary" class="char-count">Sin analizar</span>
+            </div>
+            <div class="asset-list" id="asset-list">
+                <div class="empty-state" id="empty-state">
+                    <span class="icon">🎬</span>
+                    <p>Pegue un guion y presione<br>"Analizar Guion" para detectar activos</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="bottom-bar">
+        <div class="production-status">
+            <span class="count-badge" id="badge-chars">0 Personajes</span>
+            <span class="count-badge" id="badge-envs">0 Ambientes</span>
+            <span class="count-badge" id="badge-vehs">0 Vehiculos</span>
+            <span class="count-badge" id="badge-fx">0 Efectos</span>
+        </div>
+        <button class="btn btn-magenta" id="btn-generate" onclick="generateMovie()" disabled>
+            Rodar Pelicula
+        </button>
+    </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="studio.js"></script>
+</body>
+</html>

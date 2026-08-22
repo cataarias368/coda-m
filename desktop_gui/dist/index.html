@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Coda Matrix AGI</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+        // Tauri invoke polyfill for dev mode
+        const { invoke } = window.__TAURI__;
+    </script>
+</head>
+<body>
+    <!-- ════════════════════════════════════════════════════════ -->
+    <!--  DRAG REGION — Custom Title Bar (frameless window)      -->
+    <!-- ════════════════════════════════════════════════════════ -->
+    <div id="titlebar" data-tauri-drag-region>
+        <div class="titlebar-left">
+            <span class="titlebar-icon">◈</span>
+            <span class="titlebar-title">Coda Matrix AGI</span>
+            <span class="titlebar-version">v0.44.0</span>
+        </div>
+        <div class="titlebar-right">
+            <button class="titlebar-btn" id="btn-minimize" title="Minimizar">─</button>
+            <button class="titlebar-btn" id="btn-maximize" title="Maximizar">□</button>
+            <button class="titlebar-btn titlebar-close" id="btn-close" title="Cerrar">✕</button>
+        </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════ -->
+    <!--  MAIN APPLICATION SHELL                                -->
+    <!-- ════════════════════════════════════════════════════════ -->
+    <div id="app">
+        <!-- Tab Navigation -->
+        <nav id="tab-nav">
+            <button class="tab-btn active" data-tab="chat">
+                <span class="tab-icon">⟨ψ⟩</span>
+                <span class="tab-label">Chat</span>
+            </button>
+            <button class="tab-btn" data-tab="cinematic">
+                <span class="tab-icon">▶</span>
+                <span class="tab-label">Cinemática</span>
+            </button>
+            <button class="tab-btn" data-tab="monitor">
+                <span class="tab-icon">◉</span>
+                <span class="tab-label">System Monitor</span>
+            </button>
+        </nav>
+
+        <!-- ════════════════════════════════════════════════════ -->
+        <!--  TAB 1: CHAT — FFT Spectral Inference               -->
+        <!-- ════════════════════════════════════════════════════ -->
+        <div id="tab-chat" class="tab-panel active">
+            <div class="chat-container">
+                <div id="chat-messages" class="chat-messages">
+                    <div class="chat-message system">
+                        <div class="msg-avatar">◈</div>
+                        <div class="msg-content">
+                            <p>Sistema Coda Matrix AGI v0.44.0 inicializado. Motor FFT espectral listo. Ingrese un prompt para iniciar inferencia.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <div class="chat-input-wrapper">
+                        <span class="input-prompt">⟨ψ⟩</span>
+                        <input type="text" id="chat-input" placeholder="Ingrese prompt para inferencia espectral..."
+                               autocomplete="off" spellcheck="false" />
+                        <button id="btn-send" class="btn-glow" title="Enviar">↵</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════════════════ -->
+        <!--  TAB 2: CINEMÁTICA — Visual/Audio Output            -->
+        <!-- ════════════════════════════════════════════════════ -->
+        <div id="tab-cinematic" class="tab-panel">
+            <div class="cinematic-container">
+                <div class="cinematic-grid">
+                    <!-- Image Viewer -->
+                    <div class="cinematic-panel">
+                        <h3 class="panel-title">Visor de Imágenes</h3>
+                        <div id="image-viewer" class="image-viewer">
+                            <div class="viewer-placeholder">
+                                <span class="placeholder-icon">◎</span>
+                                <p>Generación cinematográfica pendiente</p>
+                                <p class="hint">Use el motor de destilación para producir tensores visuales</p>
+                            </div>
+                        </div>
+                        <div class="image-controls">
+                            <button class="btn-glow" id="btn-load-image">Cargar Tensor</button>
+                            <button class="btn-glow" id="btn-export-png">Exportar PNG</button>
+                        </div>
+                    </div>
+
+                    <!-- Audio Player -->
+                    <div class="cinematic-panel">
+                        <h3 class="panel-title">Reproductor de Audio</h3>
+                        <div id="audio-player" class="audio-player">
+                            <div class="viewer-placeholder">
+                                <span class="placeholder-icon">♫</span>
+                                <p>Amplificación holográfica pendiente</p>
+                                <p class="hint">Los resultados del Módulo 32 se reproducirán aquí</p>
+                            </div>
+                        </div>
+                        <div class="audio-controls">
+                            <button class="btn-glow" id="btn-play-audio">▶ Reproducir</button>
+                            <button class="btn-glow" id="btn-stop-audio">■ Detener</button>
+                            <input type="range" id="audio-volume" min="0" max="100" value="80"
+                                   class="slider-glow" title="Volumen" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Waveform Visualization -->
+                <div class="waveform-section">
+                    <h3 class="panel-title">Waveform Espectral</h3>
+                    <canvas id="waveform-canvas" width="1100" height="120"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════════════════ -->
+        <!--  TAB 3: SYSTEM MONITOR — Homeostasis Dashboard      -->
+        <!-- ════════════════════════════════════════════════════ -->
+        <div id="tab-monitor" class="tab-panel">
+            <div class="monitor-container">
+                <!-- Vital Gauges -->
+                <div class="gauge-grid">
+                    <div class="gauge-card">
+                        <h4 class="gauge-label">CPU</h4>
+                        <div class="gauge-ring" id="gauge-cpu">
+                            <svg viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="52" class="gauge-bg" />
+                                <circle cx="60" cy="60" r="52" class="gauge-fill cpu-fill" />
+                            </svg>
+                            <span class="gauge-value" id="val-cpu">0%</span>
+                        </div>
+                        <span class="gauge-status" id="status-cpu">—</span>
+                    </div>
+                    <div class="gauge-card">
+                        <h4 class="gauge-label">RAM</h4>
+                        <div class="gauge-ring" id="gauge-ram">
+                            <svg viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="52" class="gauge-bg" />
+                                <circle cx="60" cy="60" r="52" class="gauge-fill ram-fill" />
+                            </svg>
+                            <span class="gauge-value" id="val-ram">0%</span>
+                        </div>
+                        <span class="gauge-status" id="status-ram">—</span>
+                    </div>
+                    <div class="gauge-card">
+                        <h4 class="gauge-label">Disco</h4>
+                        <div class="gauge-ring" id="gauge-disk">
+                            <svg viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="52" class="gauge-bg" />
+                                <circle cx="60" cy="60" r="52" class="gauge-fill disk-fill" />
+                            </svg>
+                            <span class="gauge-value" id="val-disk">0%</span>
+                        </div>
+                        <span class="gauge-status" id="status-disk">—</span>
+                    </div>
+                </div>
+
+                <!-- Regulatory Action -->
+                <div class="action-card">
+                    <h4 class="panel-title">Acción Regulatoria</h4>
+                    <div id="regulatory-action" class="regulatory-text">
+                        Inicializando monitoreo de homeostasis...
+                    </div>
+                </div>
+
+                <!-- Distillation Status -->
+                <div class="distillation-card">
+                    <h4 class="panel-title">Estado de Destilación</h4>
+                    <div class="distillation-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Archivos .coda</span>
+                            <span class="stat-value" id="val-coda-count">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Tamaño total</span>
+                            <span class="stat-value" id="val-coda-size">0 B</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Base de conocimiento</span>
+                            <span class="stat-value" id="val-kb-path">—</span>
+                        </div>
+                    </div>
+                    <div id="distillation-log" class="log-viewer">
+                        Esperando datos de destilación...
+                    </div>
+                </div>
+
+                <!-- System Health Indicator -->
+                <div class="health-indicator">
+                    <span class="health-dot" id="health-dot"></span>
+                    <span id="health-text">Sistema initializing...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════ -->
+    <!--  JAVASCRIPT — Application Logic                        -->
+    <!-- ════════════════════════════════════════════════════════ -->
+    <script>
+    (function() {
+        'use strict';
+
+        // ─── Tab Navigation ──────────────────────────────────────
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabPanels = document.querySelectorAll('.tab-panel');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.tab;
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabPanels.forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('tab-' + target).classList.add('active');
+            });
+        });
+
+        // ─── Titlebar Controls ───────────────────────────────────
+        document.getElementById('btn-minimize').addEventListener('click', () => {
+            invoke('plugin:window|minimize', { label: 'main' }).catch(() => {});
+        });
+        document.getElementById('btn-maximize').addEventListener('click', () => {
+            invoke('plugin:window|toggle_maximize', { label: 'main' }).catch(() => {});
+        });
+        document.getElementById('btn-close').addEventListener('click', () => {
+            invoke('plugin:window|close', { label: 'main' }).catch(() => {});
+        });
+
+        // ─── Chat Tab ────────────────────────────────────────────
+        const chatInput = document.getElementById('chat-input');
+        const chatMessages = document.getElementById('chat-messages');
+        const btnSend = document.getElementById('btn-send');
+
+        function addMessage(role, text) {
+            const div = document.createElement('div');
+            div.className = 'chat-message ' + role;
+            const avatar = document.createElement('div');
+            avatar.className = 'msg-avatar';
+            avatar.textContent = role === 'user' ? 'λ' : '◈';
+            const content = document.createElement('div');
+            content.className = 'msg-content';
+            const p = document.createElement('p');
+            p.textContent = text;
+            content.appendChild(p);
+            div.appendChild(avatar);
+            div.appendChild(content);
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        async function sendPrompt() {
+            const prompt = chatInput.value.trim();
+            if (!prompt) return;
+            chatInput.value = '';
+            addMessage('user', prompt);
+
+            try {
+                const result = await invoke('run_inference_command', { prompt });
+                addMessage('system', result.response);
+            } catch (err) {
+                addMessage('system', 'Error de inferencia: ' + err);
+            }
+        }
+
+        btnSend.addEventListener('click', sendPrompt);
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') sendPrompt();
+        });
+
+        // ─── System Monitor Tab ──────────────────────────────────
+        const GAUGE_CIRCUMFERENCE = 2 * Math.PI * 52; // ~326.73
+
+        function updateGauge(fillClass, value, valId, statusId, thresholds) {
+            const fill = document.querySelector('.' + fillClass);
+            const valEl = document.getElementById(valId);
+            const statusEl = document.getElementById(statusId);
+            const pct = Math.min(100, Math.max(0, value));
+            const offset = GAUGE_CIRCUMFERENCE - (pct / 100) * GAUGE_CIRCUMFERENCE;
+
+            fill.style.strokeDashoffset = offset;
+            valEl.textContent = pct.toFixed(1) + '%';
+
+            if (pct > thresholds.danger) {
+                statusEl.textContent = '⚠ CRÍTICO';
+                statusEl.className = 'gauge-status danger';
+            } else if (pct > thresholds.warn) {
+                statusEl.textContent = '△ ALERTA';
+                statusEl.className = 'gauge-status warn';
+            } else {
+                statusEl.textContent = '● NOMINAL';
+                statusEl.className = 'gauge-status nominal';
+            }
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        async function refreshVitals() {
+            try {
+                const vitals = await invoke('get_system_vitals');
+                updateGauge('cpu-fill', vitals.cpu_usage, 'val-cpu', 'status-cpu',
+                    { warn: 80, danger: 90 });
+                updateGauge('ram-fill', vitals.memory_usage, 'val-ram', 'status-ram',
+                    { warn: 75, danger: 85 });
+                updateGauge('disk-fill', vitals.disk_usage, 'val-disk', 'status-disk',
+                    { warn: 85, danger: 95 });
+
+                document.getElementById('regulatory-action').textContent =
+                    vitals.recommended_action;
+
+                const healthDot = document.getElementById('health-dot');
+                const healthText = document.getElementById('health-text');
+                if (vitals.is_healthy) {
+                    healthDot.className = 'health-dot healthy';
+                    healthText.textContent = 'Sistema NOMINAL — todos los recursos dentro de límites seguros';
+                } else {
+                    healthDot.className = 'health-dot critical';
+                    healthText.textContent = 'Sistema ALERTA — recursos excediendo umbrales de seguridad';
+                }
+            } catch (err) {
+                console.error('Vitals error:', err);
+            }
+        }
+
+        async function refreshDistillation() {
+            try {
+                const status = await invoke('get_distillation_status');
+                document.getElementById('val-coda-count').textContent = status.coda_file_count;
+                document.getElementById('val-coda-size').textContent =
+                    formatBytes(status.coda_total_bytes);
+                document.getElementById('val-kb-path').textContent =
+                    status.knowledge_base_path;
+
+                const logEl = document.getElementById('distillation-log');
+                if (status.recent_lines.length > 0) {
+                    logEl.textContent = status.recent_lines.join('\n');
+                } else {
+                    logEl.textContent = 'Sin datos de destilación disponibles.';
+                }
+            } catch (err) {
+                console.error('Distillation status error:', err);
+            }
+        }
+
+        // Refresh monitors every 2 seconds
+        setInterval(() => {
+            refreshVitals();
+            refreshDistillation();
+        }, 2000);
+
+        // Initial refresh
+        setTimeout(() => {
+            refreshVitals();
+            refreshDistillation();
+        }, 500);
+
+        // ─── Waveform Canvas Animation ───────────────────────────
+        const canvas = document.getElementById('waveform-canvas');
+        const ctx = canvas.getContext('2d');
+        let wavePhase = 0;
+
+        function drawWaveform() {
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            // Draw grid lines
+            ctx.strokeStyle = 'rgba(0, 255, 255, 0.08)';
+            ctx.lineWidth = 1;
+            for (let y = 0; y < h; y += 20) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+            for (let x = 0; x < w; x += 20) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+            }
+
+            // Cyan waveform
+            ctx.strokeStyle = '#00ffff';
+            ctx.lineWidth = 2;
+            ctx.shadowColor = '#00ffff';
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            for (let x = 0; x < w; x++) {
+                const y = h / 2 +
+                    Math.sin((x * 0.02) + wavePhase) * 30 +
+                    Math.sin((x * 0.05) + wavePhase * 1.3) * 15 +
+                    Math.sin((x * 0.01) + wavePhase * 0.7) * 10;
+                if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // Magenta waveform
+            ctx.strokeStyle = '#ff00ff';
+            ctx.shadowColor = '#ff00ff';
+            ctx.shadowBlur = 6;
+            ctx.beginPath();
+            for (let x = 0; x < w; x++) {
+                const y = h / 2 +
+                    Math.cos((x * 0.03) + wavePhase * 0.8) * 20 +
+                    Math.sin((x * 0.07) + wavePhase * 1.5) * 10;
+                if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            ctx.shadowBlur = 0;
+            wavePhase += 0.03;
+            requestAnimationFrame(drawWaveform);
+        }
+        drawWaveform();
+
+        // ─── Startup Greeting ────────────────────────────────────
+        invoke('greet').then(msg => {
+            console.log('[Coda Matrix]', msg);
+        }).catch(() => {});
+
+    })();
+    </script>
+</body>
+</html>
